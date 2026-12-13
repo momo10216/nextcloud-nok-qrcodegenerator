@@ -1,0 +1,17 @@
+{
+  "name": "nextcloud/nokqrgenerator",
+  "description": "Nextcloud URL QR code generator",
+  "type": "project",
+  "license": "AGPL-3.0-or-later",
+  "autoload": {
+    "psr-4": {
+      "OCA\\Nokqrgenerator\\": "lib/"
+    }
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
+  "scripts": {
+    "test": "phpunit"
+  }
+}

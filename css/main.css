@@ -1,0 +1,130 @@
+.qr-generator {
+	max-width: 1100px;
+	margin-block: 2rem;
+	margin-inline: auto;
+	padding-block: 0 3rem;
+	padding-inline: 1.5rem;
+	box-sizing: border-box;
+}
+
+.qr-generator__header {
+	margin-bottom: 1.5rem;
+}
+
+.qr-generator__header h1 {
+	margin-bottom: 0.5rem;
+}
+
+.qr-generator__layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: clamp(2rem, 4vw, 4rem);
+	align-items: start;
+}
+
+.qr-generator__controls {
+	min-width: 0;
+}
+
+.qr-generator__form {
+	display: grid;
+	gap: 0.75rem;
+	max-width: 520px;
+}
+
+.qr-generator__form > input:not([type="radio"]):not([type="color"]):not([type="file"]) {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.qr-generator__color,
+.qr-generator__downloads {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.qr-generator__color input {
+	width: 3rem;
+	height: 2.5rem;
+	padding: 0.2rem;
+}
+
+.qr-generator fieldset {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	border: 1px solid var(--color-border, #ededed);
+	border-radius: var(--border-radius-element, 8px);
+	padding: 0.75rem 1rem;
+}
+
+.qr-generator__radio {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.qr-generator__center-field {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.qr-generator__filename {
+	font-size: 0.9rem;
+	overflow-wrap: anywhere;
+}
+
+.qr-generator__error {
+	max-width: 520px;
+	margin-top: 1rem;
+	color: var(--color-text-error, #c90000);
+}
+
+.qr-generator__result {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+.qr-generator__preview {
+	display: block;
+	width: min(100%, 320px);
+	height: auto;
+	margin-block: 1rem;
+	margin-inline: auto;
+	background: #fff;
+}
+
+.qr-generator__downloads {
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+.qr-generator__placeholder {
+	max-width: 320px;
+	margin: 2rem 0;
+	color: var(--color-text-maxcontrast, #6b6b6b);
+}
+
+@media (max-width: 760px) {
+	.qr-generator__layout {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem;
+	}
+
+	.qr-generator__result {
+		align-items: flex-start;
+		text-align: start;
+	}
+
+	.qr-generator__preview {
+		margin-inline-start: 0;
+	}
+
+	.qr-generator__downloads {
+		justify-content: flex-start;
+	}
+}
