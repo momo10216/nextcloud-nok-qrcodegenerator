@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "npm run build:translations && vite build",
+    "build:signed": "npm run build && npm run package:signed",
     "build:translations": "node scripts/build-translations.js",
+    "package:signed": "node scripts/build-signed-package.js",
     "test": "vitest run"
   },
   "dependencies": {

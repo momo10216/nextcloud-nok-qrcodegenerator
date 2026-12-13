@@ -17,6 +17,6 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['tests/frontend/**/*.test.js'],
+    include: ['tests/frontend/**/*.test.js', 'tests/scripts/**/*.test.js'],
   },
 })

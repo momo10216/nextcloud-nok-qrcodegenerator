@@ -1,6 +1,7 @@
 node_modules/
 vendor/
 coverage/
+dist/
 temp/
 .phpunit.result.cache
 LOCAL_CONTEXT.md
