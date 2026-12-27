@@ -9,6 +9,8 @@ export default defineConfig({
     rollupOptions: {
       input: 'src/main.js',
       output: {
+        format: 'iife',
+        name: 'Nokqrgenerator',
         entryFileNames: 'main.js',
         chunkFileNames: '[name].js',
         assetFileNames: '[name][extname]',

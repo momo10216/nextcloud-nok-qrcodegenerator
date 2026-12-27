@@ -62,4 +62,26 @@ describe('QR generator form', () => {
     expect(appRoot.textContent).toContain('Download PNG')
     expect(appRoot.textContent).toContain('Download SVG')
   })
+
+  it('defaults to URL and exposes File and vCard type inputs', async () => {
+    const appRoot = mountApp()
+    const urlType = appRoot.querySelector('input[type="radio"][value="url"]')
+    const fileType = appRoot.querySelectorAll('input[type="radio"]')[1]
+    const vcardType = appRoot.querySelectorAll('input[type="radio"]')[2]
+
+    expect(urlType.checked).toBe(true)
+    expect(appRoot.querySelector('#qr-url')).not.toBeNull()
+
+    fileType.checked = true
+    fileType.dispatchEvent(new Event('change', { bubbles: true }))
+    await nextTick()
+    expect(appRoot.querySelector('#qr-file')).not.toBeNull()
+
+    vcardType.checked = true
+    vcardType.dispatchEvent(new Event('change', { bubbles: true }))
+    await nextTick()
+    expect(appRoot.querySelector('#vcard-first-name')).not.toBeNull()
+    expect(appRoot.textContent).toContain('Phone numbers')
+    expect(appRoot.textContent).toContain('Email addresses')
+  })
 })

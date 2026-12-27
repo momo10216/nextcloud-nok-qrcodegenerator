@@ -32,6 +32,46 @@
 	max-width: 520px;
 }
 
+.qr-generator__type-fields,
+.qr-generator__vcard-fields,
+.qr-generator__common-config {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.qr-generator__common-config {
+	gap: 0.75rem;
+}
+
+.qr-generator__type-fields input,
+.qr-generator__type-fields textarea,
+.qr-generator__vcard-fields input,
+.qr-generator__vcard-fields textarea {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.qr-generator__vcard-fields fieldset {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.qr-generator__entry {
+	display: grid;
+	grid-template-columns: minmax(7rem, 0.35fr) minmax(0, 1fr) auto;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.qr-generator__address-entry {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.qr-generator__address-entry select,
+.qr-generator__address-entry button {
+	grid-column: 1 / -1;
+}
+
 .qr-generator__form > input:not([type="radio"]):not([type="color"]):not([type="file"]) {
 	width: 100%;
 	box-sizing: border-box;

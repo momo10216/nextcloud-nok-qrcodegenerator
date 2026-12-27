@@ -66,3 +66,7 @@ These were suggested during planning but have not been explicitly confirmed:
 ## Open decisions
 
 - Whether users need size controls or styling options beyond the MVP's fixed 320 px output.
+
+## Releases
+
+- Whenever a new app version is created, install it on the local Nextcloud instance and test the installed version.

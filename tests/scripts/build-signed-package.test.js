@@ -53,7 +53,7 @@ describe('signed package builder', () => {
       encoding: 'utf8',
       env: releaseEnvironment(),
     })
-    const archive = join(projectDirectory, 'dist/nokqrgenerator-1.0.0.zip')
+    const archive = join(projectDirectory, 'dist/nokqrgenerator-1.0.2.zip')
     const archiveContents = execFileSync('zip', ['-sf', archive], { encoding: 'utf8' })
     const signingArguments = JSON.parse(await readFile(signingArgumentsLog, 'utf8'))
 

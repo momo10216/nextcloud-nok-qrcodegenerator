@@ -3,8 +3,41 @@ import { ref } from 'vue'
 import { t } from '@nextcloud/l10n'
 import { createQrSvg, downloadQrCode } from './services/qrCode'
 import { isValidHttpUrl, validateUrlWithBackend } from './services/url'
+import { buildQrPayload, QR_TYPES } from './services/qrTypes'
+import QrTypeFields from './components/QrTypeFields.vue'
 
 const url = ref('')
+const qrType = ref(QR_TYPES.url)
+const fileDataUrl = ref('')
+const fileName = ref('')
+const vcard = ref({
+  prefix: '',
+  firstName: '',
+  middleName: '',
+  lastName: '',
+  suffix: '',
+  maidenName: '',
+  phoneticFirstName: '',
+  phoneticMiddleName: '',
+  phoneticLastName: '',
+  nickname: '',
+  organization: '',
+  department: '',
+  title: '',
+  phone: '',
+  email: '',
+  address: '',
+  phones: [],
+  emails: [],
+  addresses: [],
+  urls: [],
+  instantMessaging: [],
+  socialProfiles: [],
+  relations: [],
+  birthdays: [],
+  anniversary: '',
+  note: '',
+})
 const color = ref('#000000')
 const centerMode = ref('none')
 const centerText = ref('')
@@ -51,11 +84,37 @@ function readLogo(file) {
 async function generate() {
   error.value = ''
   generatedSvg.value = ''
-  const normalizedUrl = url.value.trim()
-  if (!isValidHttpUrl(normalizedUrl)) {
-    error.value = t('nokqrgenerator', 'Enter a valid HTTP or HTTPS URL.')
-    return
+  let payload = ''
+
+  if (qrType.value === QR_TYPES.url) {
+    const normalizedUrl = url.value.trim()
+    if (!isValidHttpUrl(normalizedUrl)) {
+      error.value = t('nokqrgenerator', 'Enter a valid HTTP or HTTPS URL.')
+      return
+    }
+    try {
+      await validateUrlWithBackend(normalizedUrl)
+    } catch (generationError) {
+      error.value = generationError instanceof Error
+        ? generationError.message
+        : t('nokqrgenerator', 'The QR code could not be generated.')
+      return
+    }
+    payload = buildQrPayload(QR_TYPES.url, { url: normalizedUrl })
+  } else if (qrType.value === QR_TYPES.file) {
+    if (!fileDataUrl.value) {
+      error.value = t('nokqrgenerator', 'Upload a file first.')
+      return
+    }
+    payload = buildQrPayload(QR_TYPES.file, { fileDataUrl: fileDataUrl.value })
+  } else {
+    payload = buildQrPayload(QR_TYPES.vcard, vcard.value)
+    if (!payload.includes('FN:') || !payload.split('\n').some((line) => line.startsWith('FN:') && line !== 'FN:')) {
+      error.value = t('nokqrgenerator', 'Enter at least one vCard name field.')
+      return
+    }
   }
+
   if (centerMode.value === 'text' && !centerText.value.trim()) {
     error.value = t('nokqrgenerator', 'Enter the text to place in the center.')
     return
@@ -67,8 +126,7 @@ async function generate() {
 
   isGenerating.value = true
   try {
-    await validateUrlWithBackend(normalizedUrl)
-    generatedSvg.value = await createQrSvg(normalizedUrl, {
+    generatedSvg.value = await createQrSvg(payload, {
       color: color.value,
       centerText: centerMode.value === 'text' ? centerText.value.trim() : '',
       logoDataUrl: centerMode.value === 'logo' ? logoDataUrl.value : '',
@@ -97,47 +155,75 @@ async function download(format) {
 <template>
   <section class="qr-generator">
     <header class="qr-generator__header">
-      <h1>{{ t('nokqrgenerator', 'URL QR Generator') }}</h1>
-      <p>{{ t('nokqrgenerator', 'Create a QR code from a URL, then preview and download it.') }}</p>
+      <h1>{{ t('nokqrgenerator', 'QR Generator') }}</h1>
+      <p>{{ t('nokqrgenerator', 'Create a QR code from a URL, file, or vCard, then preview and download it.') }}</p>
     </header>
 
     <div class="qr-generator__layout">
       <div class="qr-generator__controls">
         <form class="qr-generator__form" @submit.prevent="generate">
-          <label for="qr-url">{{ t('nokqrgenerator', 'URL') }}</label>
-          <input id="qr-url" v-model="url" type="url" placeholder="https://example.com" autocomplete="off" required>
-
-          <label for="qr-color">{{ t('nokqrgenerator', 'QR code color') }}</label>
-          <div class="qr-generator__color">
-            <input id="qr-color" v-model="color" type="color" :aria-label="t('nokqrgenerator', 'QR code foreground color')">
-            <span>{{ color.toUpperCase() }}</span>
-          </div>
-
           <fieldset>
-            <legend>{{ t('nokqrgenerator', 'Center content (optional)') }}</legend>
+            <legend>{{ t('nokqrgenerator', 'QR type') }}</legend>
             <label class="qr-generator__radio">
-              <input v-model="centerMode" type="radio" value="none">
-              {{ t('nokqrgenerator', 'None') }}
+              <input v-model="qrType" type="radio" :value="QR_TYPES.url">
+              {{ t('nokqrgenerator', 'URL') }}
             </label>
             <label class="qr-generator__radio">
-              <input v-model="centerMode" type="radio" value="text">
-              {{ t('nokqrgenerator', 'Text') }}
+              <input v-model="qrType" type="radio" :value="QR_TYPES.file">
+              {{ t('nokqrgenerator', 'File') }}
             </label>
             <label class="qr-generator__radio">
-              <input v-model="centerMode" type="radio" value="logo">
-              {{ t('nokqrgenerator', 'Logo') }}
+              <input v-model="qrType" type="radio" :value="QR_TYPES.vcard">
+              {{ t('nokqrgenerator', 'vCard') }}
             </label>
           </fieldset>
 
-          <div v-if="centerMode === 'text'" class="qr-generator__center-field">
-            <label for="center-text">{{ t('nokqrgenerator', 'Center text') }}</label>
-            <input id="center-text" v-model="centerText" type="text" maxlength="12" :placeholder="t('nokqrgenerator', 'Short text')">
-          </div>
-          <div v-if="centerMode === 'logo'" class="qr-generator__center-field">
-            <label for="center-logo">{{ t('nokqrgenerator', 'Upload logo (PNG, JPEG, or WebP; up to 2 MB)') }}</label>
-            <input id="center-logo" type="file" accept="image/png,image/jpeg,image/webp" @change="readLogo($event.target.files[0])">
-            <span v-if="logoName" class="qr-generator__filename">{{ logoName }}</span>
-          </div>
+          <QrTypeFields
+            :type="qrType"
+            :url="url"
+            :file-name="fileName"
+            :vcard="vcard"
+            @update:url="url = $event"
+            @update:file-data-url="fileDataUrl = $event"
+            @update:file-name="fileName = $event"
+            @update:vcard="vcard = $event"
+            @file-error="error = $event"
+          />
+
+          <fieldset class="qr-generator__common-config">
+            <legend>{{ t('nokqrgenerator', 'Common configuration') }}</legend>
+            <label for="qr-color">{{ t('nokqrgenerator', 'QR code color') }}</label>
+            <div class="qr-generator__color">
+              <input id="qr-color" v-model="color" type="color" :aria-label="t('nokqrgenerator', 'QR code foreground color')">
+              <span>{{ color.toUpperCase() }}</span>
+            </div>
+
+            <fieldset>
+              <legend>{{ t('nokqrgenerator', 'Center content (optional)') }}</legend>
+              <label class="qr-generator__radio">
+                <input v-model="centerMode" type="radio" value="none">
+                {{ t('nokqrgenerator', 'None') }}
+              </label>
+              <label class="qr-generator__radio">
+                <input v-model="centerMode" type="radio" value="text">
+                {{ t('nokqrgenerator', 'Text') }}
+              </label>
+              <label class="qr-generator__radio">
+                <input v-model="centerMode" type="radio" value="logo">
+                {{ t('nokqrgenerator', 'Logo') }}
+              </label>
+            </fieldset>
+
+            <div v-if="centerMode === 'text'" class="qr-generator__center-field">
+              <label for="center-text">{{ t('nokqrgenerator', 'Center text') }}</label>
+              <input id="center-text" v-model="centerText" type="text" maxlength="12" :placeholder="t('nokqrgenerator', 'Short text')">
+            </div>
+            <div v-if="centerMode === 'logo'" class="qr-generator__center-field">
+              <label for="center-logo">{{ t('nokqrgenerator', 'Upload logo (PNG, JPEG, or WebP; up to 2 MB)') }}</label>
+              <input id="center-logo" type="file" accept="image/png,image/jpeg,image/webp" @change="readLogo($event.target.files[0])">
+              <span v-if="logoName" class="qr-generator__filename">{{ logoName }}</span>
+            </div>
+          </fieldset>
 
           <button class="primary" type="submit" :disabled="isGenerating">
             {{ isGenerating ? t('nokqrgenerator', 'Generating…') : t('nokqrgenerator', 'Generate QR code') }}

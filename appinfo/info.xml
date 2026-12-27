@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <info>
-	<id>nokqrcodegenerator</id>
+	<id>nokqrgenerator</id>
 	<name>QR-Code Generator</name>
 	<summary>Generate QR codes</summary>
-	<description><![CDATA[Generate QR codes from URLs with an optional center logo or text and download them as PNG or SVG.]]></description>
-	<version>1.0.0</version>
+	<description><![CDATA[Generate QR codes from URLs, files, or vCards with an optional center logo or text and download them as PNG or SVG.]]></description>
+	<version>1.0.2</version>
 	<licence>agpl</licence>
 	<author mail="momo_102@bluemail.ch" homepage="https://kuem.in">Norbert Kümin</author>
 	<namespace>Nokqrgenerator</namespace>
