@@ -37,6 +37,12 @@ describe('QR generator form', () => {
     await nextTick()
   }
 
+  async function setSelectValue(element, value) {
+    element.value = value
+    element.dispatchEvent(new Event('change', { bubbles: true }))
+    await nextTick()
+  }
+
   it('shows a validation error and does not generate for an invalid URL', async () => {
     const appRoot = mountApp()
     expect(appRoot.querySelector('#qr-url').autocomplete).toBe('off')
@@ -65,23 +71,34 @@ describe('QR generator form', () => {
 
   it('defaults to URL and exposes File and vCard type inputs', async () => {
     const appRoot = mountApp()
-    const urlType = appRoot.querySelector('input[type="radio"][value="url"]')
-    const fileType = appRoot.querySelectorAll('input[type="radio"]')[1]
-    const vcardType = appRoot.querySelectorAll('input[type="radio"]')[2]
+    const qrType = appRoot.querySelector('#qr-type')
 
-    expect(urlType.checked).toBe(true)
+    expect(qrType.value).toBe('url')
     expect(appRoot.querySelector('#qr-url')).not.toBeNull()
 
-    fileType.checked = true
-    fileType.dispatchEvent(new Event('change', { bubbles: true }))
-    await nextTick()
+    await setSelectValue(qrType, 'file')
     expect(appRoot.querySelector('#qr-file')).not.toBeNull()
 
-    vcardType.checked = true
-    vcardType.dispatchEvent(new Event('change', { bubbles: true }))
-    await nextTick()
+    await setSelectValue(qrType, 'vcard')
     expect(appRoot.querySelector('#vcard-first-name')).not.toBeNull()
     expect(appRoot.textContent).toContain('Phone numbers')
     expect(appRoot.textContent).toContain('Email addresses')
+  })
+
+  it('validates and generates a Wi-Fi QR code', async () => {
+    const appRoot = mountApp()
+    await setSelectValue(appRoot.querySelector('#qr-type'), 'wifi')
+
+    expect(appRoot.querySelector('#qr-wifi-ssid')).not.toBeNull()
+    expect(appRoot.querySelector('.qr-generator__checkbox-field')).not.toBeNull()
+    expect(appRoot.querySelector('#vcard-first-name')).toBeNull()
+    appRoot.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(appRoot.querySelector('[role="alert"]').textContent).toContain('Enter the Wi-Fi network name.')
+
+    await setInputValue(appRoot.querySelector('#qr-wifi-ssid'), 'Home network')
+    await setInputValue(appRoot.querySelector('#qr-wifi-password'), 'secret')
+    appRoot.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    await vi.waitFor(() => expect(appRoot.querySelector('.qr-generator__preview')).not.toBeNull())
   })
 })

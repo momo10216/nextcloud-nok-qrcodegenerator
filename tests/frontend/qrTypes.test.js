@@ -4,6 +4,8 @@ import {
   buildQrPayload,
   buildUrlPayload,
   buildVCardPayload,
+  buildWiFiPayload,
+  buildWifiPayload,
   QR_TYPES,
 } from '../../src/services/qrTypes'
 
@@ -15,6 +17,30 @@ describe('QR payload types', () => {
 
   it('builds file data URL payloads', () => {
     expect(buildFilePayload('data:text/plain;base64,aGVsbG8=')).toBe('data:text/plain;base64,aGVsbG8=')
+  })
+
+  it('builds escaped Wi-Fi payloads', () => {
+    expect(buildWiFiPayload({
+      ssid: 'Office;Guest',
+      security: 'WPA',
+      password: 'p:a;ss,word',
+      hidden: true,
+    })).toBe('WIFI:T:WPA;S:Office\\;Guest;P:p\\:a\\;ss\\,word;H:true;;')
+  })
+
+  it('supports open Wi-Fi networks and both payload helper names', () => {
+    expect(buildWiFiPayload({ ssid: 'Guest', security: 'nopass' })).toBe('WIFI:T:nopass;S:Guest;;')
+    expect(buildWifiPayload({ ssid: 'Guest', security: 'WEP', password: 'secret' }))
+      .toBe('WIFI:T:WEP;S:Guest;P:secret;;')
+  })
+
+  it('builds Wi-Fi payloads through the generic builder', () => {
+    expect(buildQrPayload(QR_TYPES.wifi, {
+      ssid: 'Home',
+      security: 'WPA',
+      password: 'secret',
+      hidden: false,
+    })).toBe('WIFI:T:WPA;S:Home;P:secret;;')
   })
 
   it('builds an escaped vCard payload', () => {

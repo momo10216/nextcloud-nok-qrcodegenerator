@@ -18,6 +18,7 @@ describe('German translations', () => {
       'Generate QR codes from URLs',
       'Generate QR codes from URLs with an optional center logo or text and download them as PNG or SVG.',
       'Generate QR codes from URLs, files, or vCards with an optional center logo or text and download them as PNG or SVG.',
+      'Generate QR codes from URLs, files, vCards, or Wi-Fi networks with an optional center logo or text and download them as PNG or SVG.',
       'URL QR Generator',
     ]
 

@@ -38,6 +38,12 @@ const vcard = ref({
   anniversary: '',
   note: '',
 })
+const wifi = ref({
+  ssid: '',
+  security: 'WPA',
+  password: '',
+  hidden: false,
+})
 const color = ref('#000000')
 const centerMode = ref('none')
 const centerText = ref('')
@@ -107,12 +113,22 @@ async function generate() {
       return
     }
     payload = buildQrPayload(QR_TYPES.file, { fileDataUrl: fileDataUrl.value })
-  } else {
+  } else if (qrType.value === QR_TYPES.vcard) {
     payload = buildQrPayload(QR_TYPES.vcard, vcard.value)
     if (!payload.includes('FN:') || !payload.split('\n').some((line) => line.startsWith('FN:') && line !== 'FN:')) {
       error.value = t('nokqrcodegenerator', 'Enter at least one vCard name field.')
       return
     }
+  } else if (qrType.value === QR_TYPES.wifi) {
+    if (!wifi.value.ssid.trim()) {
+      error.value = t('nokqrcodegenerator', 'Enter the Wi-Fi network name.')
+      return
+    }
+    if (wifi.value.security !== 'nopass' && !wifi.value.password) {
+      error.value = t('nokqrcodegenerator', 'Enter the Wi-Fi password.')
+      return
+    }
+    payload = buildQrPayload(QR_TYPES.wifi, wifi.value)
   }
 
   if (centerMode.value === 'text' && !centerText.value.trim()) {
@@ -156,37 +172,33 @@ async function download(format) {
   <section class="qr-generator">
     <header class="qr-generator__header">
       <h1>{{ t('nokqrcodegenerator', 'QR Generator') }}</h1>
-      <p>{{ t('nokqrcodegenerator', 'Create a QR code from a URL, file, or vCard, then preview and download it.') }}</p>
+      <p>{{ t('nokqrcodegenerator', 'Create a QR code from a URL, file, vCard, or Wi-Fi network, then preview and download it.') }}</p>
     </header>
 
     <div class="qr-generator__layout">
       <div class="qr-generator__controls">
         <form class="qr-generator__form" @submit.prevent="generate">
-          <fieldset>
-            <legend>{{ t('nokqrcodegenerator', 'QR type') }}</legend>
-            <label class="qr-generator__radio">
-              <input v-model="qrType" type="radio" :value="QR_TYPES.url">
-              {{ t('nokqrcodegenerator', 'URL') }}
-            </label>
-            <label class="qr-generator__radio">
-              <input v-model="qrType" type="radio" :value="QR_TYPES.file">
-              {{ t('nokqrcodegenerator', 'File') }}
-            </label>
-            <label class="qr-generator__radio">
-              <input v-model="qrType" type="radio" :value="QR_TYPES.vcard">
-              {{ t('nokqrcodegenerator', 'vCard') }}
-            </label>
-          </fieldset>
+          <div class="qr-generator__type-select">
+            <label for="qr-type">{{ t('nokqrcodegenerator', 'QR type') }}</label>
+            <select id="qr-type" v-model="qrType">
+              <option :value="QR_TYPES.url">{{ t('nokqrcodegenerator', 'URL') }}</option>
+              <option :value="QR_TYPES.file">{{ t('nokqrcodegenerator', 'File') }}</option>
+              <option :value="QR_TYPES.vcard">{{ t('nokqrcodegenerator', 'vCard') }}</option>
+              <option :value="QR_TYPES.wifi">{{ t('nokqrcodegenerator', 'Wi-Fi') }}</option>
+            </select>
+          </div>
 
           <QrTypeFields
             :type="qrType"
             :url="url"
             :file-name="fileName"
             :vcard="vcard"
+            :wifi="wifi"
             @update:url="url = $event"
             @update:file-data-url="fileDataUrl = $event"
             @update:file-name="fileName = $event"
             @update:vcard="vcard = $event"
+            @update:wifi="wifi = $event"
             @file-error="error = $event"
           />
 

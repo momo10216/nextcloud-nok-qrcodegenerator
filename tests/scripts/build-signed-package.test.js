@@ -53,7 +53,10 @@ describe('signed package builder', () => {
       encoding: 'utf8',
       env: releaseEnvironment(),
     })
-    const archive = join(projectDirectory, 'dist/nokqrcodegenerator-1.0.0.zip')
+    const infoXml = await readFile(join(projectDirectory, 'appinfo/info.xml'), 'utf8')
+    const version = infoXml.match(/<version>([^<]+)<\/version>/)?.[1]
+    expect(version).toBeTruthy()
+    const archive = join(projectDirectory, `dist/nokqrcodegenerator-${version}.zip`)
     const archiveContents = execFileSync('zip', ['-sf', archive], { encoding: 'utf8' })
     const signingArguments = JSON.parse(await readFile(signingArgumentsLog, 'utf8'))
 
