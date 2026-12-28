@@ -17,7 +17,7 @@ function escapeXml(value) {
 function getSvgDimensions(svg) {
   const match = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
   if (!match) {
-    throw new Error(t('nokqrgenerator', 'The QR code generator returned an unsupported SVG.'))
+    throw new Error(t('nokqrcodegenerator', 'The QR code generator returned an unsupported SVG.'))
   }
   return { width: Number(match[1]), height: Number(match[2]) }
 }
@@ -34,7 +34,7 @@ export async function createQrSvg(value, { color = '#000000', centerText = '', l
     })
   } catch (error) {
     console.error('QR code generation failed.', error)
-    throw new Error(t('nokqrgenerator', 'The QR code could not be generated.'))
+    throw new Error(t('nokqrcodegenerator', 'The QR code could not be generated.'))
   }
 
   if (!centerText && !logoDataUrl) {
@@ -51,7 +51,7 @@ export async function createQrSvg(value, { color = '#000000', centerText = '', l
 
   if (logoDataUrl) {
     if (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(logoDataUrl)) {
-      throw new Error(t('nokqrgenerator', 'The uploaded logo format is not supported.'))
+      throw new Error(t('nokqrcodegenerator', 'The uploaded logo format is not supported.'))
     }
     content = `<image href="${logoDataUrl}" x="${centerX - imageSize / 2}" y="${centerY - imageSize / 2}" width="${imageSize}" height="${imageSize}" preserveAspectRatio="xMidYMid meet"/>`
   } else {
@@ -74,7 +74,7 @@ function svgToPng(svg) {
         canvas.height = OUTPUT_SIZE
         const context = canvas.getContext('2d')
         if (!context) {
-          throw new Error(t('nokqrgenerator', 'The browser could not prepare a PNG canvas.'))
+          throw new Error(t('nokqrcodegenerator', 'The browser could not prepare a PNG canvas.'))
         }
         context.drawImage(image, 0, 0, OUTPUT_SIZE, OUTPUT_SIZE)
         URL.revokeObjectURL(svgUrl)
@@ -82,18 +82,18 @@ function svgToPng(svg) {
           if (blob) {
             resolve(blob)
           } else {
-            reject(new Error(t('nokqrgenerator', 'The browser could not create a PNG image.')))
+            reject(new Error(t('nokqrcodegenerator', 'The browser could not create a PNG image.')))
           }
         }, 'image/png')
       } catch (error) {
         URL.revokeObjectURL(svgUrl)
         console.error('QR code PNG rendering failed.', error)
-        reject(new Error(t('nokqrgenerator', 'The browser could not create a PNG image.')))
+        reject(new Error(t('nokqrcodegenerator', 'The browser could not create a PNG image.')))
       }
     }
     image.onerror = () => {
       URL.revokeObjectURL(svgUrl)
-      reject(new Error(t('nokqrgenerator', 'The browser could not render the QR code.')))
+      reject(new Error(t('nokqrcodegenerator', 'The browser could not render the QR code.')))
     }
     image.src = svgUrl
   })
@@ -116,7 +116,7 @@ export async function downloadQrCode(svg, format) {
     return
   }
   if (format !== 'png') {
-    throw new Error(t('nokqrgenerator', 'Unsupported download format.'))
+    throw new Error(t('nokqrcodegenerator', 'Unsupported download format.'))
   }
   triggerDownload(await svgToPng(svg), 'qr-code.png')
 }

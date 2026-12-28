@@ -53,14 +53,14 @@ describe('signed package builder', () => {
       encoding: 'utf8',
       env: releaseEnvironment(),
     })
-    const archive = join(projectDirectory, 'dist/nokqrgenerator-1.0.2.zip')
+    const archive = join(projectDirectory, 'dist/nokqrcodegenerator-1.0.0.zip')
     const archiveContents = execFileSync('zip', ['-sf', archive], { encoding: 'utf8' })
     const signingArguments = JSON.parse(await readFile(signingArgumentsLog, 'utf8'))
 
     expect(result).toContain('Created signed package:')
-    expect(archiveContents).toContain('nokqrgenerator/appinfo/signature.json')
-    expect(archiveContents).toContain('nokqrgenerator/js/main.js')
-    expect(archiveContents).not.toContain('nokqrgenerator/tests/')
+    expect(archiveContents).toContain('nokqrcodegenerator/appinfo/signature.json')
+    expect(archiveContents).toContain('nokqrcodegenerator/js/main.js')
+    expect(archiveContents).not.toContain('nokqrcodegenerator/tests/')
     expect(signingArguments[1]).toBe('integrity:sign-app')
     expect(signingArguments).toContain(`--privateKey=${join(signingDirectory, 'nokqrgenerator.key')}`)
     expect(signingArguments).toContain(`--certificate=${join(signingDirectory, 'nokqrgenerator.crt')}`)

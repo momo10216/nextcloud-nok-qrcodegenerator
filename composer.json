@@ -1,5 +1,5 @@
 {
-  "name": "nextcloud/nokqrgenerator",
+  "name": "nextcloud/nokqrcodegenerator",
   "description": "Nextcloud URL QR code generator",
   "type": "project",
   "license": "AGPL-3.0-or-later",

@@ -19,7 +19,7 @@
 	<navigations>
 		<navigation>
 			<name>NoK QR-Code</name>
-			<route>nokqrgenerator.page.index</route>
+			<route>nokqrcodegenerator.page.index</route>
 			<order>10</order>
 			<icon>app.svg</icon>
 		</navigation>

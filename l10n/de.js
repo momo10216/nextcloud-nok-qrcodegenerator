@@ -1,4 +1,4 @@
-OC.L10N.register("nokqrgenerator", {
+OC.L10N.register("nokqrcodegenerator", {
   "URL QR-Code Generator": "URL-QR-Code-Generator",
   "Generate QR codes from URLs": "QR-Codes aus URLs erstellen",
   "Generate QR codes from URLs with an optional center logo or text and download them as PNG or SVG.": "Erstelle QR-Codes aus URLs mit einem optionalen Logo oder Text in der Mitte und lade sie als PNG oder SVG herunter.",

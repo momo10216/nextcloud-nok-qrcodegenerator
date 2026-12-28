@@ -24,11 +24,11 @@ for (const file of [privateKey, certificate, occ]) {
   }
 }
 
-const archiveName = `nokqrgenerator-${await readAppVersion()}.zip`
+const archiveName = `nokqrcodegenerator-${await readAppVersion()}.zip`
 const outputDirectory = join(projectDirectory, 'dist')
 const outputArchive = join(outputDirectory, archiveName)
-const temporaryDirectory = await mkdtemp(join(tmpdir(), 'nokqrgenerator-release-'))
-const appDirectory = join(temporaryDirectory, 'nokqrgenerator')
+const temporaryDirectory = await mkdtemp(join(tmpdir(), 'nokqrcodegenerator-release-'))
+const appDirectory = join(temporaryDirectory, 'nokqrcodegenerator')
 const temporaryArchive = join(temporaryDirectory, archiveName)
 const runtimePaths = ['appinfo', 'css', 'img', 'js', 'l10n', 'lib', 'templates']
 

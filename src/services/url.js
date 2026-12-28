@@ -13,7 +13,7 @@ export async function validateUrlWithBackend(value) {
   let response
   let result
   try {
-    response = await fetch(OC.generateUrl('/apps/nokqrgenerator/api/validate'), {
+    response = await fetch(OC.generateUrl('/apps/nokqrcodegenerator/api/validate'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -24,12 +24,12 @@ export async function validateUrlWithBackend(value) {
     result = await response.json()
   } catch (error) {
     console.error('URL validation request failed.', error)
-    throw new Error(t('nokqrgenerator', 'The server could not validate this URL.'))
+    throw new Error(t('nokqrcodegenerator', 'The server could not validate this URL.'))
   }
 
   if (!response.ok || !result?.valid) {
     throw new Error(typeof result?.message === 'string'
       ? result.message
-      : t('nokqrgenerator', 'Enter a valid HTTP or HTTPS URL.'))
+      : t('nokqrcodegenerator', 'Enter a valid HTTP or HTTPS URL.'))
   }
 }

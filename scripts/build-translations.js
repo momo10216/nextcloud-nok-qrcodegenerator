@@ -8,5 +8,5 @@ if (typeof catalog.translations !== 'object' || typeof catalog.pluralForm !== 's
   throw new Error('The German translation catalog is missing required fields.')
 }
 
-const generated = `OC.L10N.register("nokqrgenerator", ${JSON.stringify(catalog.translations, null, 2)}, ${JSON.stringify(catalog.pluralForm)});\n`
+const generated = `OC.L10N.register("nokqrcodegenerator", ${JSON.stringify(catalog.translations, null, 2)}, ${JSON.stringify(catalog.pluralForm)});\n`
 await writeFile(outputUrl, generated)
