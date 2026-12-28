@@ -13,6 +13,8 @@
 
 .qr-generator__header h1 {
 	margin-bottom: 0.5rem;
+	font-size: 200%;
+	font-weight: bold;
 }
 
 .qr-generator__layout {
