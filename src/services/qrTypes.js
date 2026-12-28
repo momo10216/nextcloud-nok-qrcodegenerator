@@ -2,6 +2,7 @@ export const QR_TYPES = {
   url: 'url',
   file: 'file',
   vcard: 'vcard',
+  wifi: 'wifi',
 }
 
 export const MAX_EMBEDDED_FILE_BYTES = 800
@@ -20,6 +21,49 @@ export function escapeVCardValue(value) {
     .replace(/\n/g, '\\n')
     .replace(/;/g, '\\;')
     .replace(/,/g, '\\,')
+}
+
+export function escapeWiFiValue(value) {
+  return String(value ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/:/g, '\\:')
+    .replace(/"/g, '\\"')
+}
+
+export function buildWiFiPayload({
+  ssid = '',
+  name = '',
+  type,
+  security,
+  authType,
+  password = '',
+  hidden = false,
+} = {}) {
+  const networkName = ssid || name
+  const normalizedSecurity = String(security ?? authType ?? type ?? 'WPA').trim()
+  const securityKey = normalizedSecurity.toUpperCase()
+  const auth = securityKey === 'NOPASS'
+    ? 'nopass'
+    : ['WEP', 'WPA', 'WPA2', 'WPA3'].includes(securityKey)
+      ? (securityKey === 'WEP' ? 'WEP' : 'WPA')
+      : 'WPA'
+  const fields = [
+    `T:${auth}`,
+    `S:${escapeWiFiValue(networkName)}`,
+  ]
+  if (auth !== 'nopass') {
+    fields.push(`P:${escapeWiFiValue(password)}`)
+  }
+  if (hidden === true || hidden === 'true' || hidden === 1) {
+    fields.push('H:true')
+  }
+  return `WIFI:${fields.join(';')};;`
+}
+
+export function buildWifiPayload(values) {
+  return buildWiFiPayload(values)
 }
 
 function escapeVCardType(value) {
@@ -134,6 +178,9 @@ export function buildQrPayload(type, values) {
   }
   if (type === QR_TYPES.vcard) {
     return buildVCardPayload(values)
+  }
+  if (type === QR_TYPES.wifi) {
+    return buildWiFiPayload(values)
   }
   return buildUrlPayload(values.url)
 }

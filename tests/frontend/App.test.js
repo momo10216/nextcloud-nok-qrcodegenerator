@@ -84,4 +84,24 @@ describe('QR generator form', () => {
     expect(appRoot.textContent).toContain('Phone numbers')
     expect(appRoot.textContent).toContain('Email addresses')
   })
+
+  it('validates and generates a Wi-Fi QR code', async () => {
+    const appRoot = mountApp()
+    const wifiType = appRoot.querySelectorAll('input[type="radio"]')[3]
+
+    wifiType.checked = true
+    wifiType.dispatchEvent(new Event('change', { bubbles: true }))
+    await nextTick()
+
+    expect(appRoot.querySelector('#qr-wifi-ssid')).not.toBeNull()
+    expect(appRoot.querySelector('#vcard-first-name')).toBeNull()
+    appRoot.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    await nextTick()
+    expect(appRoot.querySelector('[role="alert"]').textContent).toContain('Enter the Wi-Fi network name.')
+
+    await setInputValue(appRoot.querySelector('#qr-wifi-ssid'), 'Home network')
+    await setInputValue(appRoot.querySelector('#qr-wifi-password'), 'secret')
+    appRoot.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    await vi.waitFor(() => expect(appRoot.querySelector('.qr-generator__preview')).not.toBeNull())
+  })
 })

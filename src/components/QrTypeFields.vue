@@ -19,6 +19,10 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  wifi: {
+    type: Object,
+    required: true,
+  },
 })
 
 const emit = defineEmits([
@@ -26,6 +30,7 @@ const emit = defineEmits([
   'update:fileDataUrl',
   'update:fileName',
   'update:vcard',
+  'update:wifi',
   'file-error',
 ])
 
@@ -57,6 +62,10 @@ function readQrFile(file) {
 
 function updateVCard(field, value) {
   emit('update:vcard', { ...props.vcard, [field]: value })
+}
+
+function updateWiFi(field, value) {
+  emit('update:wifi', { ...props.wifi, [field]: value })
 }
 
 function updateList(field, index, value) {
@@ -95,7 +104,7 @@ function removeListItem(field, index) {
     <input id="qr-file" type="file" @change="readQrFile($event.target.files[0])">
     <span v-if="fileName" class="qr-generator__filename">{{ fileName }}</span>
   </div>
-  <div v-else class="qr-generator__type-fields qr-generator__vcard-fields">
+  <div v-else-if="type === QR_TYPES.vcard" class="qr-generator__type-fields qr-generator__vcard-fields">
     <fieldset>
       <legend>{{ t('nokqrcodegenerator', 'Name') }}</legend>
       <label for="vcard-prefix">{{ t('nokqrcodegenerator', 'Name prefix') }}</label>
@@ -286,5 +295,48 @@ function removeListItem(field, index) {
       <label for="vcard-note">{{ t('nokqrcodegenerator', 'Note') }}</label>
       <textarea id="vcard-note" :value="vcard.note" rows="4" @input="updateVCard('note', $event.target.value)"></textarea>
     </fieldset>
+  </div>
+  <div v-if="type === QR_TYPES.wifi" class="qr-generator__type-fields">
+    <label for="qr-wifi-ssid">{{ t('nokqrcodegenerator', 'SSID') }}</label>
+    <input
+      id="qr-wifi-ssid"
+      :value="wifi.ssid"
+      type="text"
+      placeholder="MyNetwork"
+      autocomplete="off"
+      required
+      @input="updateWiFi('ssid', $event.target.value)"
+    >
+    <label for="qr-wifi-security">{{ t('nokqrcodegenerator', 'Security') }}</label>
+    <select
+      id="qr-wifi-security"
+      :value="wifi.security"
+      @change="updateWiFi('security', $event.target.value)"
+    >
+      <option value="WPA">WPA/WPA2/WPA3</option>
+      <option value="WEP">WEP</option>
+      <option value="nopass">{{ t('nokqrcodegenerator', 'No password') }}</option>
+    </select>
+    <template v-if="wifi.security !== 'nopass'">
+      <label for="qr-wifi-password">{{ t('nokqrcodegenerator', 'Password') }}</label>
+      <input
+        id="qr-wifi-password"
+        :value="wifi.password"
+        type="password"
+        placeholder="••••••••"
+        autocomplete="off"
+        :required="wifi.security !== 'nopass'"
+        @input="updateWiFi('password', $event.target.value)"
+      >
+    </template>
+    <label class="qr-generator__radio" for="qr-wifi-hidden">
+      <input
+        id="qr-wifi-hidden"
+        :checked="wifi.hidden"
+        type="checkbox"
+        @change="updateWiFi('hidden', $event.target.checked)"
+      >
+      {{ t('nokqrcodegenerator', 'Hidden network') }}
+    </label>
   </div>
 </template>
