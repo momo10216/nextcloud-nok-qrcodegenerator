@@ -329,14 +329,14 @@ function removeListItem(field, index) {
         @input="updateWiFi('password', $event.target.value)"
       >
     </template>
-    <label class="qr-generator__radio" for="qr-wifi-hidden">
+    <label class="qr-generator__checkbox-field" for="qr-wifi-hidden">
+      <span>{{ t('nokqrcodegenerator', 'Hidden network') }}</span>
       <input
         id="qr-wifi-hidden"
         :checked="wifi.hidden"
         type="checkbox"
         @change="updateWiFi('hidden', $event.target.checked)"
       >
-      {{ t('nokqrcodegenerator', 'Hidden network') }}
     </label>
   </div>
 </template>

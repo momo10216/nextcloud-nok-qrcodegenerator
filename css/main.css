@@ -63,6 +63,27 @@
 	box-sizing: border-box;
 }
 
+.qr-generator__type-fields .qr-generator__checkbox-field {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	min-height: 2.5rem;
+	box-sizing: border-box;
+	padding-inline: 0.75rem;
+	border: 1px solid var(--color-border, #ededed);
+	border-radius: var(--border-radius-element, 8px);
+	background: var(--color-main-background, #fff);
+	cursor: pointer;
+}
+
+.qr-generator__type-fields .qr-generator__checkbox-field input[type="checkbox"] {
+	width: 1.25rem;
+	height: 1.25rem;
+	flex: 0 0 auto;
+	margin-inline-start: 0.75rem;
+}
+
 .qr-generator__vcard-fields fieldset {
 	display: grid;
 	gap: 0.5rem;

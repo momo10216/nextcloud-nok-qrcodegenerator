@@ -90,6 +90,7 @@ describe('QR generator form', () => {
     await setSelectValue(appRoot.querySelector('#qr-type'), 'wifi')
 
     expect(appRoot.querySelector('#qr-wifi-ssid')).not.toBeNull()
+    expect(appRoot.querySelector('.qr-generator__checkbox-field')).not.toBeNull()
     expect(appRoot.querySelector('#vcard-first-name')).toBeNull()
     appRoot.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
     await nextTick()
