@@ -45,6 +45,16 @@
 	gap: 0.75rem;
 }
 
+.qr-generator__type-select {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.qr-generator__type-select select {
+	width: 100%;
+	box-sizing: border-box;
+}
+
 .qr-generator__type-fields input,
 .qr-generator__type-fields textarea,
 .qr-generator__vcard-fields input,

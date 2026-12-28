@@ -178,25 +178,15 @@ async function download(format) {
     <div class="qr-generator__layout">
       <div class="qr-generator__controls">
         <form class="qr-generator__form" @submit.prevent="generate">
-          <fieldset>
-            <legend>{{ t('nokqrcodegenerator', 'QR type') }}</legend>
-            <label class="qr-generator__radio">
-              <input v-model="qrType" type="radio" :value="QR_TYPES.url">
-              {{ t('nokqrcodegenerator', 'URL') }}
-            </label>
-            <label class="qr-generator__radio">
-              <input v-model="qrType" type="radio" :value="QR_TYPES.file">
-              {{ t('nokqrcodegenerator', 'File') }}
-            </label>
-            <label class="qr-generator__radio">
-              <input v-model="qrType" type="radio" :value="QR_TYPES.vcard">
-              {{ t('nokqrcodegenerator', 'vCard') }}
-            </label>
-            <label class="qr-generator__radio">
-              <input v-model="qrType" type="radio" :value="QR_TYPES.wifi">
-              {{ t('nokqrcodegenerator', 'Wi-Fi') }}
-            </label>
-          </fieldset>
+          <div class="qr-generator__type-select">
+            <label for="qr-type">{{ t('nokqrcodegenerator', 'QR type') }}</label>
+            <select id="qr-type" v-model="qrType">
+              <option :value="QR_TYPES.url">{{ t('nokqrcodegenerator', 'URL') }}</option>
+              <option :value="QR_TYPES.file">{{ t('nokqrcodegenerator', 'File') }}</option>
+              <option :value="QR_TYPES.vcard">{{ t('nokqrcodegenerator', 'vCard') }}</option>
+              <option :value="QR_TYPES.wifi">{{ t('nokqrcodegenerator', 'Wi-Fi') }}</option>
+            </select>
+          </div>
 
           <QrTypeFields
             :type="qrType"
