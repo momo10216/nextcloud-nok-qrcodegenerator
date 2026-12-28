@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <info>
-	<id>nokqrgenerator</id>
+	<id>nokqrcodegenerator</id>
 	<name>NoK QR-Code Generator</name>
 	<summary>Generate QR codes</summary>
 	<description><![CDATA[Generate QR codes from URLs, files or vCards with an optional center logo or text and download them as PNG or SVG.]]></description>
