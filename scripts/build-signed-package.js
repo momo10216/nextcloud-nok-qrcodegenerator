@@ -43,7 +43,7 @@ const runtimePaths = ['appinfo', 'css', 'img', 'js', 'l10n', 'lib', 'templates']
 execFileSync('tar', [
   '-czf',
   outputArchive,
-  'appinfo', 'css', 'img', 'js', 'l10n', 'lib', 'templates',
+  'appinfo', 'css', 'img', 'js', 'l10n', 'lib', 'templates', 'LICENSE'
 ], {
   stdio: 'inherit',
 })
