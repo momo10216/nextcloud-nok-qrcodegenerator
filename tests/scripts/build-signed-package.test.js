@@ -48,16 +48,21 @@ describe('signed package builder', () => {
   })
 
   it('signs the staged runtime files and archives them under the app ID', async () => {
+    await writeFile(join(projectDirectory, '.env'), [
+      `APP_SIGNING_DIR=${signingDirectory}`,
+      `NEXTCLOUD_ROOT=${nextcloudRoot}`,
+    ].join('\n'))
+
     const result = execFileSync(process.execPath, [join(projectDirectory, 'scripts/build-signed-package.js')], {
       cwd: projectDirectory,
       encoding: 'utf8',
-      env: releaseEnvironment(),
+      env: releaseEnvironment({ useEnvFile: true }),
     })
     const infoXml = await readFile(join(projectDirectory, 'appinfo/info.xml'), 'utf8')
     const version = infoXml.match(/<version>([^<]+)<\/version>/)?.[1]
     expect(version).toBeTruthy()
-    const archive = join(projectDirectory, `dist/nokqrcodegenerator-${version}.zip`)
-    const archiveContents = execFileSync('zip', ['-sf', archive], { encoding: 'utf8' })
+    const archive = join(projectDirectory, `dist/nokqrcodegenerator-${version}.tar.gz`)
+    const archiveContents = execFileSync('tar', ['-tzf', archive], { encoding: 'utf8' })
     const signingArguments = JSON.parse(await readFile(signingArgumentsLog, 'utf8'))
 
     expect(result).toContain('Created signed package:')
@@ -110,11 +115,10 @@ sign().catch((error) => {
     await chmod(fakePhp, 0o755)
   }
 
-  function releaseEnvironment() {
+  function releaseEnvironment({ useEnvFile = false } = {}) {
     return {
       ...process.env,
-      APP_SIGNING_DIR: signingDirectory,
-      NEXTCLOUD_ROOT: nextcloudRoot,
+      ...(useEnvFile ? {} : { APP_SIGNING_DIR: signingDirectory, NEXTCLOUD_ROOT: nextcloudRoot }),
       PATH: `${fakePhpDirectory}:${process.env.PATH}`,
       SIGNING_ARGS_LOG: signingArgumentsLog,
     }

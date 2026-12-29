@@ -3,5 +3,7 @@ vendor/
 coverage/
 dist/
 temp/
+.env
+!.env.example
 .phpunit.result.cache
 LOCAL_CONTEXT.md

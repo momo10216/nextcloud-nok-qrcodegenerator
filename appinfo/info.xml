@@ -13,8 +13,8 @@
 	<bugs>https://github.com/momo10216/nextcloud-nok-qrcodegenerator/issues</bugs>
 	<repository type="git">https://github.com/momo10216/nextcloud-nok-qrcodegenerator.git</repository>
 	<dependencies>
-	        <php min-version="8.2"/>
-		<nextcloud min-version="32" />
+	    <php min-version="8.2"/>
+		<nextcloud min-version="32" max-version="35"/>
 	</dependencies>
     <documentation>
         <user>https://github.com/momo10216/nextcloud-nok-qrcodegenerator/wiki</user>

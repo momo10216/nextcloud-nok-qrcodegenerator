@@ -5,6 +5,16 @@ import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const projectDirectory = fileURLToPath(new URL('..', import.meta.url))
+const envFile = join(projectDirectory, '.env')
+try {
+  await stat(envFile)
+  process.loadEnvFile(envFile)
+} catch (error) {
+  if (error.code !== 'ENOENT') {
+    throw error
+  }
+}
+
 const signingDirectory = process.env.APP_SIGNING_DIR
 const nextcloudRoot = resolve(process.env.NEXTCLOUD_ROOT ?? '/var/www/nextcloud')
 
@@ -12,8 +22,8 @@ if (!signingDirectory) {
   throw new Error('Set APP_SIGNING_DIR to the directory containing the app signing key and certificate.')
 }
 
-const privateKey = resolve(signingDirectory, 'nokqrgenerator.key')
-const certificate = resolve(signingDirectory, 'nokqrgenerator.crt')
+const privateKey = resolve(signingDirectory, 'nokqrcodegenerator.key')
+const certificate = resolve(signingDirectory, 'nokqrcodegenerator.crt')
 const occ = join(nextcloudRoot, 'occ')
 
 for (const file of [privateKey, certificate, occ]) {
@@ -24,40 +34,26 @@ for (const file of [privateKey, certificate, occ]) {
   }
 }
 
-const archiveName = `nokqrcodegenerator-${await readAppVersion()}.zip`
+const archiveName = `nokqrcodegenerator-${await readAppVersion()}.tar.gz`
 const outputDirectory = join(projectDirectory, 'dist')
 const outputArchive = join(outputDirectory, archiveName)
-const temporaryDirectory = await mkdtemp(join(tmpdir(), 'nokqrcodegenerator-release-'))
-const appDirectory = join(temporaryDirectory, 'nokqrcodegenerator')
-const temporaryArchive = join(temporaryDirectory, archiveName)
+await mkdir(outputDirectory, { recursive: true })
 const runtimePaths = ['appinfo', 'css', 'img', 'js', 'l10n', 'lib', 'templates']
 
-try {
-  await mkdir(appDirectory)
-  for (const runtimePath of runtimePaths) {
-    await cp(join(projectDirectory, runtimePath), join(appDirectory, runtimePath), { recursive: true })
-  }
-  await copyFile(join(projectDirectory, 'LICENSE'), join(appDirectory, 'LICENSE'))
+execFileSync('tar', [
+  '-czf',
+  outputArchive,
+  'appinfo', 'css', 'img', 'js', 'l10n', 'lib', 'templates',
+], {
+  stdio: 'inherit',
+})
 
-  execFileSync('php', [
-    occ,
-    'integrity:sign-app',
-    `--privateKey=${privateKey}`,
-    `--certificate=${certificate}`,
-    `--path=${appDirectory}`,
-  ], { stdio: 'inherit' })
-
-  execFileSync('zip', ['-qr', temporaryArchive, basename(appDirectory)], {
-    cwd: temporaryDirectory,
-    stdio: 'inherit',
-  })
-
-  await mkdir(outputDirectory, { recursive: true })
-  await rename(temporaryArchive, outputArchive)
-  console.log(`Created signed package: ${outputArchive}`)
-} finally {
-  await rm(temporaryDirectory, { recursive: true, force: true })
-}
+console.log(`Created package: ${outputArchive}`)
+// openssl dgst -sha512 -sign `${privateKey}` `${outputArchive}` | openssl base64 > `${outputArchive}.sign`
+execFileSync('openssl', ['dgst', '-sha512', '-sign', privateKey, '-out',`${outputArchive}.sign.bin`, outputArchive], { stdio: 'inherit' })
+execFileSync('openssl', ['base64', '-in', `${outputArchive}.sign.bin`, '-out',`${outputArchive}.sign`], { stdio: 'inherit' })
+await rm(`${outputArchive}.sign.bin`, { recursive: true, force: true })
+console.log(`Created signature: ${outputArchive}.sign`)
 
 async function readAppVersion() {
   const info = await readFile(join(projectDirectory, 'appinfo/info.xml'), 'utf8')
