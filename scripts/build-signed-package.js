@@ -26,11 +26,14 @@ const privateKey = resolve(signingDirectory, 'nokqrcodegenerator.key')
 const certificate = resolve(signingDirectory, 'nokqrcodegenerator.crt')
 const occ = join(nextcloudRoot, 'occ')
 
+let siggning = true;
 for (const file of [privateKey, certificate, occ]) {
   try {
     await stat(file)
   } catch (error) {
-    throw new Error(`Cannot access required signing file ${file}: ${error.message}`, { cause: error })
+    siggning = false;
+    console.warn(`Cannot access required file ${file} for signing.`)
+    break;
   }
 }
 
@@ -47,13 +50,16 @@ execFileSync('tar', [
 ], {
   stdio: 'inherit',
 })
-
 console.log(`Created package: ${outputArchive}`)
-// openssl dgst -sha512 -sign `${privateKey}` `${outputArchive}` | openssl base64 > `${outputArchive}.sign`
-execFileSync('openssl', ['dgst', '-sha512', '-sign', privateKey, '-out',`${outputArchive}.sign.bin`, outputArchive], { stdio: 'inherit' })
-execFileSync('openssl', ['base64', '-in', `${outputArchive}.sign.bin`, '-out',`${outputArchive}.sign`], { stdio: 'inherit' })
-await rm(`${outputArchive}.sign.bin`, { recursive: true, force: true })
-console.log(`Created signature: ${outputArchive}.sign`)
+
+if (siggning) {
+  execFileSync('openssl', ['dgst', '-sha512', '-sign', privateKey, '-out',`${outputArchive}.sign.bin`, outputArchive], { stdio: 'inherit' })
+  execFileSync('openssl', ['base64', '-in', `${outputArchive}.sign.bin`, '-out',`${outputArchive}.sign`], { stdio: 'inherit' })
+  await rm(`${outputArchive}.sign.bin`, { recursive: true, force: true })
+  console.log(`Created signature: ${outputArchive}.sign`)
+} else {
+  console.warn(`Skipping signature creation.`)
+}
 
 async function readAppVersion() {
   const info = await readFile(join(projectDirectory, 'appinfo/info.xml'), 'utf8')
