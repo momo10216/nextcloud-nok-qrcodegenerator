@@ -41,7 +41,6 @@ const archiveName = `nokqrcodegenerator-${await readAppVersion()}.tar.gz`
 const outputDirectory = join(projectDirectory, 'dist')
 const outputArchive = join(outputDirectory, archiveName)
 await mkdir(outputDirectory, { recursive: true })
-const runtimePaths = ['appinfo', 'css', 'img', 'js', 'l10n', 'lib', 'templates']
 
 execFileSync('tar', [
   '-czf',
